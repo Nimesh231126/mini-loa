@@ -1,0 +1,8 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: miniloa, POSTGRES_USER: miniloa, POSTGRES_PASSWORD: miniloa }
+    ports: ["5432:5432"]
+  docstore:                          # used from Day 8; harmless now
+    image: wiremock/wiremock:3.9.1
+    ports: ["8089:8080"]

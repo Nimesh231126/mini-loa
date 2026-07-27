@@ -1,0 +1,20 @@
+name: ci
+on: { pull_request: {}, push: { branches: [main] } }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2        # Layer-1 secret scanning, Day 1
+        env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Flyway naming guard
+        run: "! ls backend/src/main/resources/db/migration 2>/dev/null | grep -E '^V[0-9]{1,4}_' || (echo 'Use scripts/new-migration.sh' && exit 1)"
+      - name: Backend build + tests (Testcontainers uses runner Docker)
+        run: cd backend && ./mvnw -B verify
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - name: Frontend build
+        run: cd frontend && npm ci && npm run build
